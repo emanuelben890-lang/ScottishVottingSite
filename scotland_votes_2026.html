@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scotland Votes 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --blue: #003F87;
+            --white: #ffffff;
+            --cream: #fafaf8;
+            --dark: #1a1a2e;
+            --mid: #3d3d5c;
+            --border: rgba(0,0,0,0.1);
+            --shadow: 0 4px 24px rgba(0,0,0,0.18);
+            --shadow-lg: 0 12px 48px rgba(0,0,0,0.28);
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Lora', Georgia, serif;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* ── Saltire background ── */
+        .saltire-bg {
+            background-color: var(--blue);
+            background-image:
+                linear-gradient(to bottom right,
+                    transparent calc(50% - 7%),
+                    var(--white) calc(50% - 7%),
+                    var(--white) calc(50% + 7%),
+                    transparent calc(50% + 7%)
+                ),
+                linear-gradient(to bottom left,
+                    transparent calc(50% - 7%),
+                    var(--white) calc(50% - 7%),
+                    var(--white) calc(50% + 7%),
+                    transparent calc(50% + 7%)
+                );
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* ── Pages ── */
+        .page { display: none; min-height: 100vh; }
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 5rem 1.25rem 3rem;
+            animation: fadeUp 0.45s ease both;
+        }
+        .page.scroll-page.active { justify-content: flex-start; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Fixed masthead ── */
+        .masthead {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+            background: rgba(0,40,100,0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid white;
+            padding: 0.7rem 1.25rem;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .masthead-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+            color: white; font-weight: 700;
+            letter-spacing: 0.06em; text-transform: uppercase;
+        }
+        .masthead-date {
+            font-family: 'Lora', serif; font-style: italic;
+            font-size: 0.78rem; color: rgba(255,255,255,0.7);
+        }
+        .audio-btn {
+            background: none; border: 1px solid rgba(255,255,255,0.45);
+            color: white; padding: 0.3rem 0.8rem; border-radius: 20px;
+            cursor: pointer; font-size: 0.78rem; font-family: 'Lora', serif;
+            transition: background 0.2s; white-space: nowrap;
+        }
+        .audio-btn:hover { background: rgba(255,255,255,0.14); }
+
+        /* ═══════════════════════════════════════
+           PAGE 1 — LANDING
+        ═══════════════════════════════════════ */
+        #page1 { text-align: center; }
+
+        .flag-icon { font-size: clamp(3rem, 8vw, 5rem); margin-bottom: 1.5rem;
+            filter: drop-shadow(0 4px 14px rgba(0,0,0,0.45)); }
+
+        .quote-card {
+            background: var(--blue);
+            border: 2px solid rgba(255,255,255,0.45);
+            border-radius: 5px;
+            padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1.5rem, 5vw, 3.25rem);
+            margin-bottom: 2.5rem;
+            box-shadow: var(--shadow-lg);
+            max-width: 680px;
+        }
+        .quote-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.35rem, 3.5vw, 2.1rem);
+            font-style: italic; color: white;
+            line-height: 1.45; text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+            margin-bottom: 1rem;
+        }
+        .quote-attr {
+            font-family: 'Lora', serif; font-size: 0.88rem;
+            color: rgba(255,255,255,0.72);
+            text-transform: uppercase; letter-spacing: 0.12em;
+        }
+
+        .btn-white {
+            background: white; color: var(--blue); border: none;
+            padding: 1rem 2.75rem;
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; cursor: pointer; border-radius: 3px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.22);
+            transition: all 0.25s;
+        }
+        .btn-white:hover { background: #f0f4ff; transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(0,0,0,0.3); }
+        .btn-white:active { transform: translateY(0); }
+
+        /* ═══════════════════════════════════════
+           PAGE 2 — DISCLAIMER
+        ═══════════════════════════════════════ */
+        #page2 { text-align: left; }
+
+        .caution-wrap { max-width: 660px; width: 100%; }
+
+        .caution-box {
+            background: white; border-radius: 5px;
+            box-shadow: var(--shadow-lg); overflow: hidden; margin-bottom: 1.25rem;
+        }
+        .caution-head {
+            background: #e8b400;
+            padding: 1rem 1.75rem;
+            display: flex; align-items: center; gap: 0.75rem;
+        }
+        .caution-head h2 {
+            font-family: 'Playfair Display', serif; font-size: 1.35rem;
+            font-weight: 900; color: #1a1000;
+            text-transform: uppercase; letter-spacing: 0.1em;
+        }
+        .caution-body { padding: clamp(1.25rem, 4vw, 2rem); }
+        .caution-body p {
+            font-size: 0.93rem; line-height: 1.85; color: var(--mid);
+            margin-bottom: 1.1rem;
+        }
+        .caution-body p:last-child { margin-bottom: 0; }
+        .sign-off {
+            font-style: italic; color: var(--dark) !important;
+            border-top: 1px solid var(--border);
+            padding-top: 1.1rem !important; margin-top: 0.5rem;
+        }
+
+        .btn-blue {
+            width: 100%; background: var(--blue); color: white; border: none;
+            padding: 1.1rem 1.5rem;
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            font-weight: 700; letter-spacing: 0.06em;
+            text-transform: uppercase; cursor: pointer; border-radius: 3px;
+            transition: all 0.25s; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+        .btn-blue:hover { background: #002d6b; transform: translateY(-2px);
+            box-shadow: 0 8px 26px rgba(0,0,0,0.3); }
+
+        /* ═══════════════════════════════════════
+           PAGE 3 — PARTY SELECTION
+        ═══════════════════════════════════════ */
+        .page3-inner {
+            max-width: 920px; width: 100%;
+            padding-top: 1rem; padding-bottom: 3rem;
+        }
+        .sec-head { text-align: center; margin-bottom: 2.25rem; }
+        .sec-label {
+            display: inline-block; background: white; color: var(--blue);
+            font-family: 'Lora', serif; font-size: 0.72rem;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            padding: 0.3rem 1rem; margin-bottom: 0.7rem; border-radius: 2px;
+        }
+        .sec-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+            color: white; font-weight: 900;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            margin-bottom: 0.4rem;
+        }
+        .sec-divider { width: 56px; height: 3px; background: rgba(255,255,255,0.55); margin: 0.75rem auto 0; }
+        .sec-sub {
+            font-family: 'Lora', serif; font-style: italic;
+            color: #000000; font-size: 0.97rem;
+            margin-top: 0.75rem;
+        }
+
+        .party-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 1rem;
+        }
+
+        .party-btn {
+            border: none; border-radius: 5px;
+            padding: 1.4rem 1.6rem 1.4rem 1.6rem;
+            cursor: pointer; text-align: left;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.22);
+            transition: transform 0.22s, box-shadow 0.22s;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .party-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+        .party-btn:active { transform: translateY(0); }
+        .party-btn-left { display: flex; flex-direction: column; gap: 0.2rem; }
+        .party-btn-name {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(0.95rem, 2.5vw, 1.05rem); font-weight: 700;
+        }
+        .party-btn-leader {
+            font-family: 'Lora', serif; font-size: 0.78rem;
+            opacity: 0.82; font-style: italic;
+        }
+        .party-btn-arrow { font-size: 1.1rem; flex-shrink: 0; opacity: 0.7; }
+
+        /* Party colours */
+        .snp   { background: #FFF05A; color: #1a1200; }
+        .lab   { background: #DC241F; color: white; }
+        .con   { background: #0087DC; color: white; }
+        .ld    { background: #FAA61A; color: white; }
+        .grn   { background: #00873E; color: white; }
+        .ref   { background: #12B6CF; color: white; }
+
+        /* ═══════════════════════════════════════
+           PAGE 4 — PARTY DETAIL
+        ═══════════════════════════════════════ */
+        .page4-inner {
+            max-width: 760px; width: 100%;
+            padding-top: 0.5rem; padding-bottom: 3rem;
+        }
+
+        .detail-header {
+            border-radius: 5px 5px 0 0;
+            padding: 1.6rem 1.75rem;
+        }
+        .detail-party-name {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.2rem, 3.5vw, 1.75rem); font-weight: 900;
+            margin-bottom: 0.2rem;
+        }
+        .detail-party-leader {
+            font-family: 'Lora', serif; font-style: italic;
+            font-size: 0.88rem; opacity: 0.85;
+        }
+
+        .detail-body {
+            background: white; border-radius: 0 0 5px 5px;
+            padding: clamp(1.25rem, 4vw, 2rem);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .detail-sec { margin-bottom: 1.75rem; }
+        .detail-sec:last-child { margin-bottom: 0; }
+
+        .detail-sec-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.88rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.12em;
+            margin-bottom: 0.9rem; padding-bottom: 0.45rem;
+            border-bottom: 2px solid;
+        }
+        .t-policy { color: var(--blue); border-color: var(--blue); }
+        .t-pros   { color: #00793a; border-color: #00793a; }
+        .t-cons   { color: #c51a17; border-color: #c51a17; }
+
+        .detail-list {
+            list-style: none; display: flex; flex-direction: column; gap: 0.6rem;
+        }
+        .detail-list li {
+            font-size: 0.9rem; line-height: 1.7; color: var(--mid);
+            padding-left: 1.4rem; position: relative;
+        }
+        .detail-list li::before {
+            content: ''; position: absolute;
+            left: 0; top: 0.58em;
+            width: 7px; height: 7px; border-radius: 50%;
+        }
+        .policy-list li::before { background: var(--blue); }
+        .pros-list  li::before { background: #00793a; }
+        .cons-list  li::before { background: #c51a17; }
+
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: white; color: var(--blue); border: none;
+            padding: 0.85rem 1.75rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.88rem; font-weight: 700;
+            letter-spacing: 0.06em; text-transform: uppercase;
+            cursor: pointer; border-radius: 3px; margin-top: 1.25rem;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+            transition: all 0.22s;
+        }
+        .btn-back:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.22); }
+
+        /* ── Responsive ── */
+        @media (max-width: 580px) {
+            .masthead-date { display: none; }
+            .party-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Audio ── -->
+<audio id="pipes" loop preload="auto">
+    <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9c/Bagpipes.ogg/Bagpipes.ogg.mp3" type="audio/mpeg">
+    <source src="https://upload.wikimedia.org/wikipedia/commons/9/9c/Bagpipes.ogg" type="audio/ogg">
+</audio>
+
+<!-- ── Masthead ── -->
+<div class="masthead">
+    <div class="masthead-title">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland Votes 2026</div>
+    <div class="masthead-date">Thursday 7 May 2026</div>
+    <button class="audio-btn" id="audioBtn" onclick="toggleAudio()">🎵 Music</button>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 1 — LANDING
+════════════════════════════════════ -->
+<div id="page1" class="page saltire-bg active">
+    <div class="flag-icon">🏴󠁧󠁢󠁳󠁣󠁴󠁿</div>
+    <div class="quote-card">
+        <div class="quote-text">"They may take our lives, but they'll never take our freedom!"</div>
+        <div class="quote-attr">— Braveheart</div>
+    </div>
+    <button class="btn-white" onclick="startJourney()">Start Learning About The Future</button>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 2 — DISCLAIMER
+════════════════════════════════════ -->
+<div id="page2" class="page saltire-bg">
+    <div class="caution-wrap">
+        <div class="caution-box">
+            <div class="caution-head">
+                <span style="font-size:1.4rem">⚠️</span>
+                <h2>Caution</h2>
+            </div>
+            <div class="caution-body">
+                <p>Pros and cons are summaries of arguments, not endorsements. They draw from each party's manifesto, independent fiscal analysis from the Institute for Fiscal Studies and the Fraser of Allander Institute, and reporting across multiple outlets. Reasonable voters weigh these differently.</p>
+                <p>Some research was also done with the help of Claude AI. It must be noted that this is purely educational and intended to help inform. Unbiased facts were presented in the hope that this helps you become more informed, and not to directly influence any decision.</p>
+                <p class="sign-off">
+                    Love,<br><br>
+                    <strong>Benjamin Emanuel</strong>
+                </p>
+            </div>
+        </div>
+        <button class="btn-blue" onclick="goTo(3)">I Accept The Terms And Conditions</button>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 3 — PARTY SELECTION
+════════════════════════════════════ -->
+<div id="page3" class="page scroll-page saltire-bg">
+    <div class="page3-inner">
+        <div class="sec-head">
+            <div class="sec-label">Holyrood Election 2026</div>
+            <h1 class="sec-title">Choose a Party to Learn More</h1>
+            <div class="sec-divider"></div>
+            <p class="sec-sub">Select any party to view their key policies, pros and cons.</p>
+        </div>
+        <div class="party-grid">
+            <button class="party-btn snp" onclick="showParty('snp')">
+                <div class="party-btn-left">
+                    <span class="party-btn-name">Scottish National Party</span>
+                    <span class="party-btn-leader">Leader: John Swinney</span>
+                </div>
+                <span class="party-btn-arrow">→</span>
+            </button>
+            <button class="party-btn lab" onclick="showParty('lab')">
+                <div class="party-btn-left">
+                    <span class="party-btn-name">Scottish Labour</span>
+                    <span class="party-btn-leader">Leader: Anas Sarwar</span>
+                </div>
+                <span class="party-btn-arrow">→</span>
+            </button>
+            <button class="party-btn con" onclick="showParty('con')">
+                <div class="party-btn-left">
+                    <span class="party-btn-name">Scottish Conservatives</span>
+                    <span class="party-btn-leader">Leader: Russell Findlay</span>
+                </div>
+                <span class="party-btn-arrow">→</span>
+            </button>
+            <button class="party-btn ld" onclick="showParty('ld')">
+                <div class="party-btn-left">
+                    <span class="party-btn-name">Scottish Liberal Democrats</span>
+                    <span class="party-btn-leader">Leader: Alex Cole-Hamilton</span>
+                </div>
+                <span class="party-btn-arrow">→</span>
+            </button>
+            <button class="party-btn grn" onclick="showParty('grn')">
+                <div class="party-btn-left">
+                    <span class="party-btn-name">Scottish Greens</span>
+                    <span class="party-btn-leader">Co-leaders: Mackay & Greer</span>
+                </div>
+                <span class="party-btn-arrow">→</span>
+            </button>
+            <button class="party-btn ref" onclick="showParty('ref')">
+                <div class="party-btn-left">
+                    <span class="party-btn-name">Reform UK Scotland</span>
+                    <span class="party-btn-leader">Scottish Leader: Malcolm Offord</span>
+                </div>
+                <span class="party-btn-arrow">→</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 4 — PARTY DETAIL
+════════════════════════════════════ -->
+<div id="page4" class="page scroll-page saltire-bg">
+    <div class="page4-inner">
+        <div id="detailHeader" class="detail-header"></div>
+        <div class="detail-body">
+            <div class="detail-sec">
+                <div class="detail-sec-title t-policy">Key Policies &amp; Promises</div>
+                <ul id="listPolicy" class="detail-list policy-list"></ul>
+            </div>
+            <div class="detail-sec">
+                <div class="detail-sec-title t-pros">Pros</div>
+                <ul id="listPros" class="detail-list pros-list"></ul>
+            </div>
+            <div class="detail-sec">
+                <div class="detail-sec-title t-cons">Cons</div>
+                <ul id="listCons" class="detail-list cons-list"></ul>
+            </div>
+        </div>
+        <button class="btn-back" onclick="goTo(3)">← Back to All Parties</button>
+    </div>
+</div>
+
+<script>
+/* ── Party data ── */
+const PARTIES = {
+    snp: {
+        name: 'Scottish National Party (SNP)',
+        leader: 'Leader: First Minister John Swinney',
+        cls: 'snp',
+        policy: [
+            'A three-stage NHS plan ("investment, protection, renewal"), with 14 additional GP walk-in clinics on top of 16 existing pilots.',
+            'Passing through any Barnett consequentials from English NHS spending and a £531m three-year GP contract.',
+            'Means-tested expansion of childcare to older children and a first-time buyers deposit scheme.',
+            'Price caps on 20 to 50 essentials in large supermarkets, subject to legal feasibility.',
+            "Maintaining Scotland's progressive income tax system with no new bands or rates.",
+            'Mansion-tax bands on council tax for properties valued £1m and above.',
+            'An independence referendum mandate, a vote on Day 1 of the new parliament for a Section 30 order, plus a draft referendum bill.'
+        ],
+        pros: [
+            'Experienced governing party with a settled leadership and the most detailed delivery infrastructure in Holyrood.',
+            'Strong record on universalist social policies including free prescriptions, free tuition, the Scottish Child Payment, and free bus travel for under-22s and over-60s.',
+            "Scottish income tax is more progressive than the rest of the UK, and child poverty rates in Scotland are below those in England.",
+            'Policy coherence on issues popular in Scotland, including opposition to new oil and gas in the North Sea, defending devolution, and championing migration to Scotland.',
+            'The only major party with a clear, costed pathway to a fresh independence referendum, appealing to roughly half of voters who back independence.'
+        ],
+        cons: [
+            'After almost 19 years in power, the party owns a long list of public-service problems: long NHS waits over 53,000 exceeding 12 months as of January 2026, record A&E pressures, the Ferguson ferries fiasco, missed education attainment targets, and persistent issues in policing and prisons.',
+            'The IFS estimates SNP manifesto pledges add about £1.4 billion of additional spending by 2031 to 32, much of it relying on assumed efficiencies the IFS calls implausible without further tax rises or spending cuts.',
+            'Council tax remains based on 1991 valuations despite 19 years of SNP government.',
+            'Internal scandals including deleted Covid WhatsApps, ongoing issues around party finances, and a series of leadership changes.',
+            'The UK Supreme Court (2022) ruled Holyrood cannot legislate unilaterally for a referendum, and Westminster has refused a Section 30 order.'
+        ]
+    },
+    lab: {
+        name: 'Scottish Labour',
+        leader: 'Leader: Anas Sarwar',
+        cls: 'lab',
+        policy: [
+            'Bringing back the family doctor, cutting NHS waiting times with funding-following-the-patient and cross-board treatment, ending corridor care, and launching a new mental health emergency service.',
+            'Building more homes and scrapping the current business rates system.',
+            'A Local Democracy Act devolving powers to Scottish regions, with optional regional mayors.',
+            'A smartphone ban in schools, recruiting more teachers, and tackling pupil violence.',
+            'A right to recall MSPs.',
+            "Implementing the Supreme Court's April 2025 ruling on biological sex for single-sex wards, services and spaces.",
+            'Economic plans claimed to lift Scottish GDP by 2.1 to 2.4% over five years.'
+        ],
+        pros: [
+            'Offers the clearest unionist alternative to a fifth SNP term and is currently the only opposition vehicle credible enough in some seats to defeat both the SNP and Reform.',
+            'Manifesto is focused on delivery rather than distraction, with a strong emphasis on NHS, housing and education issues that polls show voters prioritise.',
+            'Anas Sarwar has demonstrated independence from London by publicly criticising winter fuel cuts, the two-child benefit cap, Gaza policy, and calling for Keir Starmer to resign in February 2026.',
+            'Won the 2024 UK general election in Scotland (37 of 57 Westminster seats) and the 2025 Hamilton by-election, showing it can beat the SNP.',
+            'Has set out a costed framework judged by the Fraser of Allander Institute as one of the more grounded prospectuses.'
+        ],
+        cons: [
+            "Heavily dragged down by the unpopularity of Sir Keir Starmer's UK Government, including cuts to winter fuel payments, the WASPI women issue, National Insurance rises, the Grangemouth refinery closure and the Mandelson scandal.",
+            'Critics argue several pledges lack delivery detail.',
+            'Internal divisions were exposed when Sarwar called for Starmer to resign, with senior figures reportedly opposing it.',
+            'Acceptance of a six-figure donation from the Easdale brothers in early 2026 drew scrutiny.',
+            'The "country before party" stance struggles for credibility with voters who blame Labour at Westminster for current cost-of-living pressures.'
+        ]
+    },
+    con: {
+        name: 'Scottish Conservative and Unionist Party',
+        leader: 'Leader: Russell Findlay',
+        cls: 'con',
+        policy: [
+            'Five "Get Scotland Working" pledges: cut bills by up to £2,500, raise school standards, faster GP appointments, fix roads, and more police.',
+            'Major income-tax reform including a 0% band uprated with inflation, a single 19p basic and intermediate rate, and raising the higher-rate threshold to £50,270 to match rUK.',
+            'A £20,000 property allowance for business rates and a smoother taper above thresholds.',
+            'A £500 income-tax rebate for pensioners.',
+            'A two-child cap on the Scottish Child Payment, tougher disability assessments, cutting quangos by 25%, and civil-service headcount back to 2016 levels.',
+            'Sending some prisoners abroad and banning civil servants and ministers from advocating for independence on public time.'
+        ],
+        pros: [
+            'The deepest, most detailed tax-cut programme on the ballot. The IFS estimates £3.7 billion a year of cuts by 2031 to 32, removing the Scotland to rUK income tax differential that critics say damages competitiveness.',
+            'Sensible structural reform of business rates, broadly endorsed by independent analysts.',
+            'The clearest unionist message, with explicit and unambiguous opposition to a second independence referendum.',
+            "The pensioner £500 tax rebate is a tangible cost-of-living offer to an engaged demographic who lost out from Labour's UK winter-fuel cuts.",
+            'A strong focus on traditional public-service basics that resonate widely.'
+        ],
+        cons: [
+            'The IFS describes the costings as "costed on paper but may not survive contact with reality", with tax cuts paid for largely by speculative welfare savings and a cull of 132 quangos, many of which are core agencies like Social Security Scotland.',
+            'The Scottish Tories are projected to fall to just 7 seats, their worst-ever Holyrood result, as Reform UK eats into their base.',
+            "The two-child cap and tougher disability assessments would cut benefits for some of Scotland's poorest families.",
+            'Sending prisoners abroad has been criticised as legally dubious and operationally untested.',
+            'Tied to a UK Conservative brand that lost the 2024 general election heavily.'
+        ]
+    },
+    ld: {
+        name: 'Scottish Liberal Democrats',
+        leader: 'Leader: Alex Cole-Hamilton',
+        cls: 'ld',
+        policy: [
+            'Embedding 900 multidisciplinary patient-facing staff in GP practices and neighbourhood health teams.',
+            'A 10-year NHS workforce plan, key-worker housing, and a "homecoming incentive" for Scots working overseas.',
+            '2,000 additional pupil support assistants, ending zero-hours and short-term teacher contracts, and smartphone-free schools.',
+            "Passing a Ferries Bill to end the SNP's ferry crisis.",
+            'An emergency home-insulation programme and accelerating solar and heat pumps.',
+            'Lifting income tax thresholds with inflation and beginning to close the rUK differential, but only where funds are available.',
+            'Moving toward a land-value element in business rates.',
+            'Decriminalising abortion, banning conversion practices, and establishing a legal right to palliative care.'
+        ],
+        pros: [
+            'A strong reputation for competence on local issues and constituency casework.',
+            'The manifesto is one of the more realistic on tax, explicitly conditioning cuts on fiscal headroom.',
+            'Particularly strong and detailed proposals on mental health, dental access, and rural health workforce, endorsed by the Royal College of Nursing.',
+            'A centrist bridge between unionist parties, able to attract tactical anti-SNP votes without the baggage of either Conservatives or Reform.',
+            'Projected to roughly double their seats, with constituency pickups in Edinburgh and parts of the Central Belt.'
+        ],
+        cons: [
+            'Limited scale. Even an excellent night yields perhaps 8 to 10 seats, meaning influence depends entirely on a hung parliament.',
+            'The Fraser of Allander Institute notes the original manifesto launched without public costings, with many tax pledges described as statements of intent rather than policy.',
+            'Some flagship pledges, such as 900 extra GP-team staff, lack clear funding detail.',
+            'Historically weak on the regional list and concentrated geographically in a handful of areas, leaving large parts of urban Scotland with no Lib Dem presence.',
+            'Still carrying some reputational damage from the 2010 to 2015 UK coalition government.'
+        ]
+    },
+    grn: {
+        name: 'Scottish Greens',
+        leader: 'Co-leaders: Gillian Mackay and Ross Greer',
+        cls: 'grn',
+        policy: [
+            '£600m investment in onshore and offshore wind, wave and solar energy, with absolutely no new oil and gas fields in the North Sea.',
+            '40,000 green-energy jobs, insulation and heat-pump grants, and rail expansion prioritised over road dualling.',
+            'Replacing council tax with a Residential Property Tax based on up-to-date valuations, revalued at least every five years.',
+            'Massive childcare expansion: 570 free hours from six months and 1,140 hours for two-year-olds.',
+            'Raising the Scottish Child Payment to £40 immediately and targeting £55 by 2030, with a roadmap to a Minimum Income Guarantee.',
+            'Ending all NHS dental charges.',
+            'Free bus travel for everyone, publicly-owned bus and rail, and permanently abolishing peak fares.',
+            '78,500 social homes over five years, statutory targets to end homelessness by 2040, and permanent rent controls.',
+            'Continuing to support an independence referendum, defending trans rights, and banning conversion practices.'
+        ],
+        pros: [
+            'The most ambitious manifesto on climate, housing supply, childcare and welfare, areas where Scotland is widely seen to be falling behind its own targets.',
+            'A tangible record from the Bute House Agreement: free bus travel for under-22s, ending peak rail fares, emergency rent freeze, record nature spending, and a bigger Scottish Child Payment.',
+            "Council tax replacement with a properly revalued property tax is endorsed by the IFS as a credible direction of reform, addressing one of Scotland's most regressive taxes.",
+            'Projected to roughly double seats to around 16, potentially winning their first-ever constituency seat in Edinburgh Central, making them likely kingmakers.',
+            'A strong social-justice and rights agenda.'
+        ],
+        cons: [
+            'The IFS and Fraser of Allander criticise the manifesto for little detail on Scottish income tax and for combining very large spending pledges with limited costings.',
+            "The combined property transaction tax package could make Scotland's property taxes the highest in the UK and may damage rental supply and market activity.",
+            'A full Minimum Income Guarantee could cost up to £8.1 billion a year on Scottish Government modelling, with affordability contested.',
+            'Only six constituency candidates, meaning influence depends on coalition leverage rather than direct mandates.',
+            'Gender policy stance attracts criticism from both gender-critical voters and some on the left who felt the Bute House Agreement compromised too much.'
+        ]
+    },
+    ref: {
+        name: 'Reform UK Scotland',
+        leader: 'Scottish Leader: Malcolm Offord',
+        cls: 'ref',
+        policy: [
+            'Cutting Scottish income tax by scrapping the six-band system, mirroring rUK three bands, and setting each rate 1p below rUK.',
+            'Scrapping all SNP Net Zero related targets, subsidies and quangos, lifting the moratorium on new nuclear, and rehabilitating North Sea gas as the primary energy system.',
+            'Culling 132 quangos and using claimed savings of £7.5bn to fund tax cuts.',
+            'An independent Scottish Healthcare Reform Commission to review NHS delivery, embracing AI and the NHS app.',
+            'Cutting the number of Holyrood constituencies from 73 to 57.',
+            'A two-child cap on the Scottish Child Payment, tightening welfare, and a "First Job Passport".',
+            'Repealing the Hate Crime and Public Order (Scotland) Act and scrapping gender ideology guidance in schools.',
+            'Tightening asylum housing arrangements, reducing immigration, and opposing a near-term independence referendum.'
+        ],
+        pros: [
+            'Capturing genuine voter anger about cost of living, immigration, asylum housing, and 19 years of SNP government, polling around 17 to 19% from a near-zero base in 2021.',
+            'Offering the clearest break from Holyrood consensus politics and appealing to voters who feel ignored by the four established parties.',
+            "The tax-cutting agenda is bold and explicit, and bringing Scottish rates below rUK would, on paper, address Scotland's competitiveness gap.",
+            'Pragmatic-sounding positions on nuclear power and energy security resonate with some voters and parts of industry.',
+            'Streamlined Holyrood with fewer MSPs and fewer quangos appeals to anti-establishment sentiment.'
+        ],
+        cons: [
+            "The Fraser of Allander Institute calls Reform's costings objectively implausible: the £7.5bn savings figure includes many bodies that are core public services, and the income-tax cuts cannot pay for themselves on any credible Scottish Fiscal Commission modelling.",
+            'Multiple Reform candidates have faced allegations of racist or extreme rhetoric during the campaign.',
+            'The party only became Holyrood-relevant via a defection from the Conservatives and has no track record in devolved government.',
+            'Scrapping Net Zero targets would require reversing statutory Scottish climate commitments.',
+            'Cutting the number of MSPs would require a constitutional change opposed by every other party.',
+            "Recent reporting on Nigel Farage's £5m Harborne donation, under examination by the Electoral Commission, has drawn scrutiny."
+        ]
+    }
+};
+
+/* ── Audio ── */
+const audio = document.getElementById('pipes');
+const audioBtn = document.getElementById('audioBtn');
+let musicOn = false;
+audio.volume = 0.55;
+
+function tryPlay() {
+    audio.play().then(() => {
+        musicOn = true;
+        audioBtn.textContent = '🔇 Mute';
+    }).catch(() => {});
+}
+
+function toggleAudio() {
+    if (audio.paused) { audio.play(); musicOn = true; audioBtn.textContent = '🔇 Mute'; }
+    else              { audio.pause(); musicOn = false; audioBtn.textContent = '🎵 Music'; }
+}
+
+/* ── Navigation ── */
+function goTo(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + n).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (n === 3 || n === 4) {
+        if (musicOn) { audio.pause(); audioBtn.textContent = '🎵 Music'; musicOn = false; }
+    }
+}
+
+function startJourney() {
+    tryPlay();
+    goTo(2);
+}
+
+/* ── Party detail ── */
+function showParty(id) {
+    const p = PARTIES[id];
+
+    document.getElementById('detailHeader').className = 'detail-header ' + p.cls;
+    document.getElementById('detailHeader').innerHTML =
+        `<div class="detail-party-name">${p.name}</div>
+         <div class="detail-party-leader">${p.leader}</div>`;
+
+    fill('listPolicy', p.policy);
+    fill('listPros',   p.pros);
+    fill('listCons',   p.cons);
+
+    goTo(4);
+}
+
+function fill(id, arr) {
+    document.getElementById(id).innerHTML =
+        arr.map(t => `<li>${t}</li>`).join('');
+}
+
+/* ── Try autoplay on load ── */
+window.addEventListener('load', () => setTimeout(tryPlay, 600));
+</script>
+
+</body>
+</html>
